@@ -46,5 +46,3 @@ CI runs `./gradlew :core:test :app:lintDebug :app:assembleDebug` and `node apps-
 ## Capacity on a free Wyzie key
 A lookup costs 2 requests per line, up to 16. A free key's 1,000 a day is therefore about 55 to 60 lookups **shared by everyone using your backend**. Beyond that you need a paid key, or users add their own in Settings.
 
-## Not in 1.0
-Native ad formats, a floating mini-player, share-image QR codes, separate notification campaigns (announcements serve that purpose) and a separate onboarding flow.

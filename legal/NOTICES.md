@@ -8,7 +8,7 @@
 Trademarks and artwork belong to their owners.
 
 ## Open-source libraries (Apache License 2.0)
-Kotlin and kotlinx libraries, AndroidX (Compose, Material 3, Lifecycle, Navigation, Room, WorkManager, Media3), OkHttp, Okio and Coil.
+Kotlin and kotlinx libraries, AndroidX (Compose, Material 3, Lifecycle, Navigation, Room, WorkManager, Media3), OkHttp, Okio, Coil and ZXing.
 Licence text: https://www.apache.org/licenses/LICENSE-2.0
 
 ## Test-only

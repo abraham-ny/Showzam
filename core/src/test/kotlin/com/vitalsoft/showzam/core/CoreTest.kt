@@ -169,6 +169,12 @@ class ConfigTest {
         assertNull(ConfigParser.parse("nonsense"))
     }
 
+    @Test fun campaignsNeedAKnownCategory() {
+        val body = """{"ok":true,"data":{"campaigns":[{"campaign_id":"a","title":"T","category":"product","enabled":"true"},
+                      {"campaign_id":"b","title":"T","category":"spam","enabled":"true"}]}}"""
+        assertEquals(listOf("a"), ConfigParser.parse(body)!!.campaigns.map { it.id })
+    }
+
     @Test fun releaseManifestNeedsSafeUrl() {
         val ok = """{"latestVersion":"1.1.0","versionCode":10100,"downloadUrl":"https://github.com/o/r/releases"}"""
         assertEquals(10100L, ReleaseInfo.parse(ok)!!.versionCode)

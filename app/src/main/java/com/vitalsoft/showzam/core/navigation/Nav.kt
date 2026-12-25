@@ -22,6 +22,7 @@ import com.vitalsoft.showzam.feature.listening.Stage
 import com.vitalsoft.showzam.feature.results.ResultScreen
 import com.vitalsoft.showzam.feature.results.openDiscovery
 import com.vitalsoft.showzam.feature.settings.SettingsScreen
+import com.vitalsoft.showzam.feature.onboarding.OnboardingScreen
 import com.vitalsoft.showzam.feature.updates.ForcedUpdateScreen
 
 @Composable
@@ -35,6 +36,10 @@ fun AppNavigation(activity: MainActivity) {
             val release = update.release
             if (update.decision == UpdateDecision.REQUIRED && release != null) {
                 ForcedUpdateScreen(release, app.updates.releasesPage)
+                return@Backdrop
+            }
+            if (!settings.onboarded) {
+                OnboardingScreen { app.settings.update { it.copy(onboarded = true) } }
                 return@Backdrop
             }
             val nav = rememberNavController()
@@ -76,10 +81,18 @@ fun AppNavigation(activity: MainActivity) {
             }
             val busy = session.stage in setOf(Stage.LISTENING, Stage.TRANSCRIBING, Stage.SEARCHING)
 
+            val result by app.session.result.collectAsStateWithLifecycle()
             Scaffold(
                 containerColor = androidx.compose.ui.graphics.Color.Transparent,
                 bottomBar = {
-                    if (!busy && current in listOf("home", "history", "settings")) {
+                    if (!busy && current in listOf("home", "history", "settings")) Column {
+                        val found = result
+                        if (found != null && current != "home") Glass(
+                            Modifier.fillMaxWidth().padding(horizontal = 16.dp), onClick = { go("result") },
+                        ) {
+                            Text(found.metadata?.title ?: found.selected.title, maxLines = 1)
+                            Text("Last result · tap to open", style = MaterialTheme.typography.labelSmall)
+                        }
                         Glass(Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), radius = 40.dp) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                                 listOf(
