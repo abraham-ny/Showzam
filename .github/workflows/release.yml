@@ -77,8 +77,13 @@ jobs:
             --argjson min "${MIN_CODE:-0}" --arg url "$url" --arg notes "Version $VERSION. See the release page." \
             '{latestVersion:$v,versionCode:$code,publishedAt:$at,minimumSupportedVersion:$min,mandatory:false,downloadUrl:$url,releaseNotes:$notes}' \
             > release-manifest.json
-          gh release create "$GITHUB_REF_NAME" "$apk" "$apk.sha256" release-manifest.json \
-            --verify-tag --title "Showzam $VERSION" --generate-notes
+          # The release may already exist if the tag was created from GitHub's Releases page.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$apk" "$apk.sha256" release-manifest.json --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$apk" "$apk.sha256" release-manifest.json \
+              --verify-tag --title "Showzam $VERSION" --generate-notes
+          fi
 
       - name: Publish debug pre-release
         if: env.KEYSTORE_BASE64 == ''
@@ -89,6 +94,11 @@ jobs:
           apk="showzam-$VERSION-debug.apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$apk"
           sha256sum "$apk" > "$apk.sha256"
-          gh release create "$GITHUB_REF_NAME" "$apk" "$apk.sha256" \
-            --verify-tag --prerelease --title "Showzam $VERSION (debug)" \
-            --notes "Debug build for testing. Not for distribution. Uninstall any earlier debug build first."
+          notes="Debug build for testing. Not for distribution. Uninstall any earlier debug build first."
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$apk" "$apk.sha256" --clobber
+            gh release edit "$GITHUB_REF_NAME" --prerelease --notes "$notes"
+          else
+            gh release create "$GITHUB_REF_NAME" "$apk" "$apk.sha256" \
+              --verify-tag --prerelease --title "Showzam $VERSION (debug)" --notes "$notes"
+          fi
