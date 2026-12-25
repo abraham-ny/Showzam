@@ -19,7 +19,9 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+        with:
+          # The action's default list includes "tools", which no longer exists.
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
       - uses: gradle/actions/setup-gradle@v4
       - name: Version from tag
         run: |
@@ -34,7 +36,7 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "SIGNING_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
       - run: node apps-script/test.js
-      - run: ./gradlew :core:test :app:lintRelease :app:assembleRelease -PversionName="$VERSION" --stacktrace
+      - run: bash ./gradlew :core:test :app:lintRelease :app:assembleRelease -PversionName="$VERSION" --stacktrace
         env:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}

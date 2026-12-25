@@ -19,10 +19,12 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+        with:
+          # The action's default list includes "tools", which no longer exists.
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
       - uses: gradle/actions/setup-gradle@v4
       - run: node apps-script/test.js
-      - run: ./gradlew :core:test :app:lintDebug :app:assembleDebug --stacktrace
+      - run: bash ./gradlew :core:test :app:lintDebug :app:assembleDebug --stacktrace
         env:
           BACKEND_URL: ${{ vars.BACKEND_URL }}
       - uses: actions/upload-artifact@v4
@@ -53,4 +55,4 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
-          script: ./gradlew :app:connectedDebugAndroidTest
+          script: bash ./gradlew :app:connectedDebugAndroidTest
