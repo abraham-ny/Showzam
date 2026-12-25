@@ -1,0 +1,15 @@
+<resources>
+    <string name="listening_title">%1$s is listening</string>
+    <string name="listening_text">Transcribing nearby dialogue</string>
+    <string name="stop">Stop</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="bubble_title">%1$s bubble is on</string>
+    <string name="mic_denied">Microphone permission is needed to listen. You can still import a file or type a line.</string>
+    <string name="channel_listening">Listening and bubble</string>
+    <string name="channel_news">Updates and recaps</string>
+    <string name="widget_empty">No discoveries yet. Tap to listen.</string>
+    <string name="widget_quick">Quick identify</string>
+    <string name="widget_recent">Recent discovery</string>
+    <string name="widget_compact">Listen shortcut</string>
+    <string name="listen">Listen</string>
+</resources>

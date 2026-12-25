@@ -1,0 +1,7 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+    android:gravity="center" android:background="@drawable/widget_bg" android:padding="8dp">
+    <ImageView android:layout_width="48dp" android:layout_height="48dp" android:src="@drawable/ic_bubble" android:contentDescription="@string/listen" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/app_name" android:textColor="#FFFFFF" android:textStyle="bold" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/listen" android:textColor="#CCFFFFFF" />
+</LinearLayout>

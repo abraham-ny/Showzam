@@ -1,0 +1,6 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal"
+    android:gravity="center_vertical" android:background="@drawable/widget_bg" android:padding="12dp">
+    <ImageView android:id="@+id/widget_poster" android:layout_width="56dp" android:layout_height="match_parent" android:src="@drawable/ic_bubble" android:scaleType="fitCenter" android:contentDescription="@string/widget_recent" />
+    <TextView android:id="@+id/widget_title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:paddingStart="12dp" android:maxLines="3" android:ellipsize="end" android:text="@string/widget_empty" android:textColor="#FFFFFF" />
+</LinearLayout>
