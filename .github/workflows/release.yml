@@ -38,6 +38,18 @@ jobs:
           echo "SIGNING_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
       - run: node apps-script/test.js
 
+      - name: Check the deployed backend (warning only)
+        run: |
+          url="${BACKEND_URL:-$(sed -n 's/^BACKEND_URL=//p' gradle.properties)}"
+          body="$(curl -sSL --max-time 30 "$url?v=1&action=config" || true)"
+          if echo "$body" | jq -e '.ok == true and (.data | has("campaigns"))' >/dev/null 2>&1; then
+            echo "::notice::Backend answered with the current configuration format."
+          elif echo "$body" | jq -e '.ok == true' >/dev/null 2>&1; then
+            echo "::warning::Backend runs an older Code.gs. Run setup and deploy a new version."
+          else
+            echo "::warning::Backend did not return valid configuration. Check that access is set to Anyone."
+          fi
+
       - name: Build signed release
         if: env.KEYSTORE_BASE64 != ''
         run: bash ./gradlew :core:test :app:lintRelease :app:assembleRelease -PversionName="$VERSION" --stacktrace

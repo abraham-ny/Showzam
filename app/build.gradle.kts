@@ -5,9 +5,9 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
-/** Gradle property or environment variable; blank when unset. */
+/** Environment variable if non-blank, otherwise the Gradle property; blank when unset. */
 fun setting(name: String): String =
-    (providers.gradleProperty(name).orNull ?: System.getenv(name) ?: "").trim()
+    (System.getenv(name)?.takeIf { it.isNotBlank() } ?: providers.gradleProperty(name).orNull ?: "").trim()
 
 fun quoted(s: String) = "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 

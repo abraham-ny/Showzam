@@ -9,7 +9,7 @@ Create a repository and push this folder to `main`. CI builds a debug APK; downl
 3. Project Settings → Script Properties: `WYZIE_KEY` (from sub.wyzie.io/redeem) and `TMDB_TOKEN` (TMDB API read access token).
 4. Run `setup` once and authorise it.
 5. Deploy → New deployment → Web app. Execute as **Me**, access **Anyone**.
-6. In GitHub: Settings → Secrets and variables → Actions → Variables, add `BACKEND_URL` with the `/exec` URL. Rebuild.
+6. In GitHub: Settings → Secrets and variables → Actions → Variables, add `BACKEND_URL` with the `/exec` URL (optional: it overrides the default in `gradle.properties`). Rebuild.
 
 (With clasp: `clasp login`, `clasp create --type sheets`, `clasp push` from `apps-script/`, run locally, not in CI.)
 
