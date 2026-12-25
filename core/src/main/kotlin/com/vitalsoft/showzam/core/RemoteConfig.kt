@@ -8,6 +8,12 @@ data class Affiliate(
     val id: String, val name: String, val urlTemplate: String, val countries: Set<String>,
     val contentTypes: Set<String>, val priority: Int, val filled: Boolean,
     val affiliate: Boolean, val disclosure: String, val startDate: String, val endDate: String,
+    val logoUrl: String? = null,
+)
+
+data class Campaign(
+    val id: String, val title: String, val message: String, val category: String,
+    val startDate: String, val endDate: String,
 )
 
 data class Announcement(
@@ -26,6 +32,7 @@ data class RemoteConfig(
     val updateThresholdDays: Int = UpdatePolicy.DEFAULT_THRESHOLD_DAYS,
     /** imdbId to a direct video URL the developer is licensed to play. */
     val clips: Map<String, String> = emptyMap(),
+    val campaigns: List<Campaign> = emptyList(),
 )
 
 object Urls {
@@ -73,6 +80,7 @@ object ConfigParser {
                 o.num("priority")?.toInt() ?: 100, o.str("button_style") != "outline",
                 o.bool("affiliate") ?: true, o.str("disclosure").orEmpty().take(200),
                 o.str("start_date").orEmpty().take(10), o.str("end_date").orEmpty().take(10),
+                o.str("logo_url")?.takeIf(Urls::safe),
             )
         }.sortedBy { it.priority }
         val announcements = rows("announcements").mapNotNull { o ->
@@ -93,11 +101,22 @@ object ConfigParser {
             val url = o.str("url")?.takeIf(Urls::safe) ?: return@mapNotNull null
             imdb to url
         }.toMap()
+        val campaigns = rows("campaigns").mapNotNull { o ->
+            if (o.bool("enabled") != true) return@mapNotNull null
+            val id = o.str("campaign_id")?.take(64)?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val title = o.str("title")?.take(80)?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val category = o.str("category")?.takeIf { it == "product" || it == "recommendation" } ?: return@mapNotNull null
+            Campaign(
+                id, title, o.str("message").orEmpty().take(300), category,
+                o.str("start_date").orEmpty().take(10), o.str("end_date").orEmpty().take(10),
+            )
+        }
         return RemoteConfig(
             providers, affiliates, announcements, flags,
             config.num("minimum_supported_version_code")?.toLong()?.coerceAtLeast(0) ?: 0,
             config.num("update_threshold_days")?.toInt()?.coerceIn(30, 3650) ?: UpdatePolicy.DEFAULT_THRESHOLD_DAYS,
             clips,
+            campaigns,
         )
     }
 

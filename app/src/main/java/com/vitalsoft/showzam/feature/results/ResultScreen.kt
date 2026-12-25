@@ -175,8 +175,12 @@ fun ResultScreen(activity: MainActivity, vm: ResultViewModel = viewModel(), onBa
             val buttons = ConfigParser.affiliatesFor(config.affiliates, vm.country, c.type, LocalDate.now().toString())
             buttons.forEach { a ->
                 val open = { uri.openUri(Urls.fill(a.urlTemplate, title, c.imdbId, year)) }
-                if (a.filled) Button(onClick = open, Modifier.fillMaxWidth()) { Text(a.name) }
-                else OutlinedButton(onClick = open, Modifier.fillMaxWidth()) { Text(a.name) }
+                val content: @Composable RowScope.() -> Unit = {
+                    a.logoUrl?.let { AsyncImage(it, null, Modifier.padding(end = 8.dp).size(20.dp)) }
+                    Text(a.name)
+                }
+                if (a.filled) Button(onClick = open, Modifier.fillMaxWidth(), content = content)
+                else OutlinedButton(onClick = open, Modifier.fillMaxWidth(), content = content)
                 if (a.affiliate) Text(
                     a.disclosure.ifBlank { "Affiliate link: we may earn a commission." },
                     style = MaterialTheme.typography.labelSmall,

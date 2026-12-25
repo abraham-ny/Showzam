@@ -17,6 +17,7 @@ var SHEETS = {
   AffiliateServices: ['service_id', 'name', 'logo_url', 'url_template', 'countries', 'content_types', 'priority',
     'button_style', 'enabled', 'affiliate', 'disclosure', 'start_date', 'end_date'],
   Announcements: ['announcement_id', 'title', 'message', 'type', 'enabled', 'start_date', 'end_date', 'priority'],
+  Campaigns: ['campaign_id', 'title', 'message', 'category', 'enabled', 'start_date', 'end_date'],
   Clips: ['imdb_id', 'url', 'enabled', 'licence_note'],
   Telemetry: ['event_id', 'installation_id', 'event_type', 'app_version', 'timestamp', 'metadata'],
   AggregateStats: ['date', 'total_sessions', 'successful_identifications', 'failed_identifications', 'provider_usage', 'app_versions']
@@ -177,6 +178,7 @@ function publicConfig() {
     }),
     affiliates: rows('AffiliateServices').filter(enabled),
     announcements: rows('Announcements').filter(enabled),
+    campaigns: rows('Campaigns').filter(enabled),
     clips: rows('Clips').filter(enabled).map(function (r) { return { imdb_id: r.imdb_id, url: r.url }; })
   };
 }

@@ -11,6 +11,8 @@ import android.text.TextPaint
 import androidx.core.content.FileProvider
 import coil.imageLoader
 import coil.request.ImageRequest
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.qrcode.QRCodeWriter
 import com.vitalsoft.showzam.BuildConfig
 import com.vitalsoft.showzam.core.Candidate
 import com.vitalsoft.showzam.data.metadata.Metadata
@@ -33,6 +35,17 @@ object ShareImage {
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         send.clipData = ClipData.newRawUri(null, uri)
         context.startActivity(Intent.createChooser(send, "Share discovery"))
+    }
+
+    /** Install link as a QR code, dark on white so any scanner can read it. */
+    private fun qr(canvas: Canvas, paint: Paint, url: String, left: Float, top: Float, size: Int) {
+        val matrix = QRCodeWriter().encode(url, BarcodeFormat.QR_CODE, size, size)
+        paint.color = Color.WHITE
+        canvas.drawRect(left, top, left + size, top + size, paint)
+        paint.color = Color.BLACK
+        for (x in 0 until matrix.width) for (y in 0 until matrix.height) {
+            if (matrix[x, y]) canvas.drawRect(left + x, top + y, left + x + 1, top + y + 1, paint)
+        }
     }
 
     private fun render(context: Context, c: Candidate, m: Metadata?, poster: Bitmap?): File {
@@ -66,6 +79,9 @@ object ShareImage {
         y = 1760f
         text("Found with ${BuildConfig.APP_NAME}", 44f, 1)
         if (poster != null) text("Artwork via TMDB, property of its owners.", 24f, 1, 0xFF9AA4BA.toInt())
+        if (BuildConfig.GITHUB_REPO.isNotEmpty()) {
+            qr(canvas, paint, "https://github.com/${BuildConfig.GITHUB_REPO}/releases/latest", 870f, 1700f, 180)
+        }
         val dir = File(context.cacheDir, "share").apply { mkdirs() }
         val file = File(dir, "discovery.png")
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }

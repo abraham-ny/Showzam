@@ -31,6 +31,7 @@ data class Settings(
     /** Optional keys the user types in. Stored only on this device. */
     val wyzieKey: String = "",
     val tmdbToken: String = "",
+    val onboarded: Boolean = false,
 )
 
 class SettingsStore(context: Context) {
@@ -51,6 +52,7 @@ class SettingsStore(context: Context) {
             getBoolean("notifyProduct", false), getBoolean("notifyReminder", false),
             getInt("quietStart", d.quietStart), getInt("quietEnd", d.quietEnd), getInt("dailyCap", d.dailyCap),
             getString("wyzieKey", "")!!, getString("tmdbToken", "")!!,
+            getBoolean("onboarded", false),
         )
     }
 
@@ -69,6 +71,7 @@ class SettingsStore(context: Context) {
             .putBoolean("notifyReminder", s.notifyReminder)
             .putInt("quietStart", s.quietStart).putInt("quietEnd", s.quietEnd).putInt("dailyCap", s.dailyCap)
             .putString("wyzieKey", s.wyzieKey).putString("tmdbToken", s.tmdbToken)
+            .putBoolean("onboarded", s.onboarded)
             .apply()
         state.value = s
     }

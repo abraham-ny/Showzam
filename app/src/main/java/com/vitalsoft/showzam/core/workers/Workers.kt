@@ -106,9 +106,11 @@ class DailyWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         val today = LocalDate.now().toString()
         val week = System.currentTimeMillis() / (7 * DAY_MS)
 
-        if (s.notifyProduct) quietly {
-            val next = app.config.value.announcements.firstOrNull {
-                ConfigParser.active(it.startDate, it.endDate, today) && app.store.get("notified.${it.id}") == null
+        quietly {
+            // At most one campaign per run, only in a category the user switched on.
+            val next = app.config.value.campaigns.firstOrNull {
+                val wanted = if (it.category == "product") s.notifyProduct else s.notifyRecommendations
+                wanted && ConfigParser.active(it.startDate, it.endDate, today) && app.store.get("notified.${it.id}") == null
             }
             if (next != null && Workers.post(applicationContext, 10, next.title, next.message)) {
                 app.store.put("notified.${next.id}", today)

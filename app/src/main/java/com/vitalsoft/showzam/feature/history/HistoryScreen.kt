@@ -26,7 +26,7 @@ import com.vitalsoft.showzam.core.Candidate
 import com.vitalsoft.showzam.core.design.*
 import com.vitalsoft.showzam.data.metadata.image
 import com.vitalsoft.showzam.data.quietly
-import com.vitalsoft.showzam.feature.home.AdBanner
+import com.vitalsoft.showzam.feature.home.NativeAdCard
 import com.vitalsoft.showzam.feature.results.openDiscovery
 import com.vitalsoft.showzam.feature.widgets.Widgets
 import kotlinx.coroutines.Dispatchers
@@ -83,7 +83,7 @@ fun HistoryScreen(vm: HistoryViewModel = viewModel(), onOpen: () -> Unit) {
         }
         OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Search titles") }, singleLine = true)
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            item { AdBanner() }
+            item { NativeAdCard() }
             if (tab == 0) {
                 val shown = discoveries.filter { it.title.contains(query, ignoreCase = true) }
                 if (shown.isEmpty()) item { Text("No discoveries yet.", Modifier.padding(16.dp)) }

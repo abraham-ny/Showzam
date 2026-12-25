@@ -20,6 +20,7 @@ val code = version.substringBefore('-').split('.').map { it.toInt() }
 val testApp = "ca-app-pub-3940256099942544~3347511713"
 val testBanner = "ca-app-pub-3940256099942544/6300978111"
 val testInterstitial = "ca-app-pub-3940256099942544/1033173712"
+val testNative = "ca-app-pub-3940256099942544/2247696110"
 val keystore = setting("SIGNING_KEYSTORE_FILE")
 
 android {
@@ -53,6 +54,7 @@ android {
             applicationIdSuffix = ".debug"
             buildConfigField("String", "AD_BANNER_ID", quoted(testBanner))
             buildConfigField("String", "AD_INTERSTITIAL_ID", quoted(testInterstitial))
+            buildConfigField("String", "AD_NATIVE_ID", quoted(testNative))
             manifestPlaceholders["adAppId"] = testApp
             buildConfigField("boolean", "ADS_CONFIGURED", "true")
         }
@@ -66,9 +68,11 @@ android {
             val inter = setting("ADMOB_INTERSTITIAL_ID")
             buildConfigField("String", "AD_BANNER_ID", quoted(banner))
             buildConfigField("String", "AD_INTERSTITIAL_ID", quoted(inter))
+            val native = setting("ADMOB_NATIVE_ID")
+            buildConfigField("String", "AD_NATIVE_ID", quoted(native))
             // The SDK requires some app ID in the manifest; it is never initialised when unconfigured.
             manifestPlaceholders["adAppId"] = app.ifEmpty { testApp }
-            buildConfigField("boolean", "ADS_CONFIGURED", (app.isNotEmpty() && (banner + inter).isNotEmpty()).toString())
+            buildConfigField("boolean", "ADS_CONFIGURED", (app.isNotEmpty() && (banner + inter + native).isNotEmpty()).toString())
         }
     }
 
@@ -107,11 +111,13 @@ dependencies {
     implementation("androidx.media3:media3-ui:1.7.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("io.coil-kt:coil-compose:2.7.0")
+    implementation("com.google.zxing:core:3.5.3")
     implementation("com.google.android.gms:play-services-ads:24.4.0")
     implementation("com.google.android.ump:user-messaging-platform:3.2.0")
 
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

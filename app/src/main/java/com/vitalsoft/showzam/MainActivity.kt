@@ -69,6 +69,8 @@ class MainActivity : ComponentActivity() {
 
     fun listen() {
         if (container.updates.flow.value.decision == UpdateDecision.REQUIRED) return
+        // The tile and widgets must not record before the first-run explanation.
+        if (!container.settings.value.onboarded) return
         if (hasMicrophone()) listenNow() else microphone.launch(
             if (Build.VERSION.SDK_INT >= 33) {
                 arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS)
