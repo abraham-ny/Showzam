@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.45 Arial, sans-serif; color: #e9edf7; background: linear-gradient(135deg, #0b1020, #112c3a); min-height: 100vh; padding: 14px; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  button { font: inherit; color: #e9edf7; background: #ffffff14; border: 1px solid #ffffff2b; border-radius: 16px; padding: 5px 13px; cursor: pointer; }
+  button.on, button.primary { background: linear-gradient(135deg, #1e88c8, #1fa89b); border-color: transparent; }
+  button:disabled { opacity: .5; cursor: default; }
+  .card { background: #ffffff0f; border: 1px solid #ffffff22; border-radius: 16px; padding: 14px; margin-bottom: 12px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #ffffff18; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  th { color: #9fb2cc; font-weight: normal; }
+  label { display: block; margin-bottom: 9px; color: #9fb2cc; }
+  input, select { display: block; width: 100%; margin-top: 3px; padding: 7px 9px; font: inherit; color: #e9edf7; background: #0b1020; border: 1px solid #ffffff2b; border-radius: 8px; }
+  input[type=checkbox] { width: auto; }
+  .bar { height: 7px; background: #ffffff18; border-radius: 4px; margin: 3px 0 12px; }
+  .bar i { display: block; height: 100%; border-radius: 4px; background: #26c6b8; }
+  #message { position: fixed; bottom: 10px; left: 14px; right: 14px; padding: 9px 12px; border-radius: 10px; background: #1d6b4f; display: none; }
+  #message.error { background: #8d2f3c; }
+</style>
+</head>
+<body>
+<nav id="tabs"></nav>
+<main id="view">Loading…</main>
+<div id="message" role="status"></div>
+<script>
+  // Sheet content is only ever placed with textContent or value, never as HTML.
+  var data, tab = 'Overview';
+  var TITLES = { AffiliateServices: 'Affiliates' };
+
+  function el(tag, props, children) {
+    var node = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (k) { node[k] = props[k]; });
+    (children || []).forEach(function (c) { node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return node;
+  }
+
+  function say(text, error) {
+    var box = document.getElementById('message');
+    box.textContent = text;
+    box.className = error ? 'error' : '';
+    box.style.display = text ? 'block' : 'none';
+    if (text && !error) setTimeout(function () { box.style.display = 'none'; }, 2500);
+  }
+
+  function call(name, args, done) {
+    document.body.style.cursor = 'progress';
+    var runner = google.script.run
+      .withSuccessHandler(function (result) { document.body.style.cursor = ''; data = result; if (done) done(); render(); })
+      .withFailureHandler(function (e) { document.body.style.cursor = ''; say(e.message || String(e), true); });
+    runner[name].apply(runner, args);
+  }
+
+  function render() {
+    var nav = document.getElementById('tabs');
+    nav.textContent = '';
+    ['Overview', 'Settings'].concat(Object.keys(data.tables)).forEach(function (name) {
+      nav.appendChild(el('button', { textContent: TITLES[name] || name, className: name === tab ? 'on' : '', onclick: function () { tab = name; say(''); render(); } }));
+    });
+    var view = document.getElementById('view');
+    view.textContent = '';
+    if (tab === 'Overview') overview(view);
+    else if (tab === 'Settings') settings(view);
+    else list(view, tab);
+  }
+
+  function grid(headings, lines) {
+    return el('table', {}, [el('tr', {}, headings.map(function (h) { return el('th', { textContent: h }); }))].concat(
+      lines.map(function (cells) {
+        return el('tr', {}, cells.map(function (c) { return el('td', {}, [typeof c === 'object' ? c : String(c)]); }));
+      })));
+  }
+
+  function overview(view) {
+    var usage = el('div', { className: 'card' }, [el('h3', { textContent: "Today's usage (UTC)" })]);
+    data.stats.usage.forEach(function (u) {
+      if (!u.limit) return;
+      usage.appendChild(el('div', { textContent: u.provider + ': ' + u.used + ' of ' + u.limit + (u.status === 'ok' ? '' : ' · ' + u.status) }));
+      var fill = el('i');
+      fill.style.width = Math.min(100, 100 * u.used / u.limit) + '%';
+      usage.appendChild(el('div', { className: 'bar' }, [fill]));
+    });
+    var waiting = Object.keys(data.stats.pending).map(function (k) { return k + ': ' + data.stats.pending[k]; });
+    view.appendChild(usage);
+    view.appendChild(el('div', { className: 'card' }, [
+      el('h3', { textContent: 'Statistics' }),
+      el('p', { textContent: 'Not yet rolled up: ' + (waiting.join(', ') || 'nothing') }),
+      data.stats.days.length ? grid(['Rolled up on', 'App opens', 'Identified', 'Failed'], data.stats.days) : el('p', { textContent: 'No totals yet. Only users who turn statistics on are counted.' }),
+      el('button', { textContent: 'Roll up now', onclick: function () { call('adminAggregate', [], function () { say('Rolled up.'); }); } })
+    ]));
+  }
+
+  function control(type, value) {
+    var parts = type.replace(/!$/, '').split(':');
+    if (parts[0] === 'bool') return el('input', { type: 'checkbox', checked: String(value).toLowerCase() === 'true' });
+    if (parts[0] === 'choice') {
+      var select = el('select', {}, parts[1].split(',').map(function (o) { return el('option', { value: o, textContent: o || '(default)' }); }));
+      if (value !== '') select.value = value;
+      return select;
+    }
+    return el('input', { type: parts[0] === 'date' ? 'date' : parts[0] === 'int' ? 'number' : 'text', value: value });
+  }
+
+  function read(input) { return input.type === 'checkbox' ? String(input.checked) : input.value; }
+
+  function settings(view) {
+    var inputs = {};
+    var card = el('div', { className: 'card' });
+    data.config.forEach(function (c) {
+      inputs[c.key] = control(c.type, c.value);
+      card.appendChild(el('label', {}, [c.label, inputs[c.key]]));
+    });
+    card.appendChild(el('p', { textContent: 'The latest version, its notes and download link come from your GitHub release, not from here.' }));
+    card.appendChild(el('button', { className: 'primary', textContent: 'Save', onclick: function () {
+      var out = {};
+      Object.keys(inputs).forEach(function (k) { out[k] = read(inputs[k]); });
+      call('adminSaveConfig', [out], function () { say('Saved.'); });
+    } }));
+    view.appendChild(card);
+  }
+
+  function list(view, name) {
+    var table = data.tables[name], key = table.fields[0][0];
+    var shown = table.fields.slice(0, 5).map(function (f) { return f[0]; });
+    var lines = table.rows.map(function (row) {
+      return shown.map(function (f) { return row[f]; }).concat([el('button', { textContent: 'Edit', onclick: function () { form(view, name, row); } })]);
+    });
+    var card = el('div', { className: 'card' }, [lines.length ? grid(shown.concat(['']), lines) : el('p', { textContent: 'Nothing here yet.' })]);
+    view.appendChild(card);
+    if (!table.fixed) view.appendChild(el('button', { className: 'primary', textContent: 'Add', onclick: function () { form(view, name, null); } }));
+  }
+
+  function form(view, name, row) {
+    var table = data.tables[name], key = table.fields[0][0], inputs = {};
+    view.textContent = '';
+    var card = el('div', { className: 'card' });
+    table.fields.forEach(function (f) {
+      var value = row ? row[f[0]] : (f[0] === 'priority' ? '100' : f[0] === 'affiliate' ? 'true' : '');
+      inputs[f[0]] = control(f[1], value);
+      if (table.fixed && f[0] === key) inputs[f[0]].disabled = true;
+      card.appendChild(el('label', {}, [f[0].replace(/_/g, ' '), inputs[f[0]]]));
+    });
+    var actions = el('div', {}, [
+      el('button', { className: 'primary', textContent: 'Save', onclick: function () {
+        var record = {};
+        Object.keys(inputs).forEach(function (k) { record[k] = read(inputs[k]); });
+        call('adminSave', [name, record, row ? row[key] : ''], function () { say('Saved. The app picks it up on its next start.'); });
+      } }), ' ',
+      el('button', { textContent: 'Cancel', onclick: function () { say(''); render(); } }), ' '
+    ]);
+    if (row && !table.fixed) {
+      var armed = false;
+      var remove = el('button', { textContent: 'Delete', onclick: function () {
+        if (!armed) { armed = true; remove.textContent = 'Click again to delete'; return; }
+        call('adminDelete', [name, row[key]], function () { say('Deleted.'); });
+      } });
+      actions.appendChild(remove);
+    }
+    card.appendChild(actions);
+    view.appendChild(card);
+  }
+
+  call('adminLoad', []);
+</script>
+</body>
+</html>

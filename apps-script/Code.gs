@@ -191,7 +191,7 @@ function rows(name) {
   return values.slice(0, 100).map(function (row) {
     var o = {};
     head.forEach(function (h, i) {
-      o[h] = row[i] instanceof Date ? Utilities.formatDate(row[i], 'UTC', 'yyyy-MM-dd') : String(row[i]);
+      o[h] = row[i] instanceof Date ? cellDate(row[i]) : String(row[i]);
     });
     return o;
   });
@@ -219,7 +219,7 @@ function spend(provider, fallbackLimit, cost) {
       if (r[0] !== provider) continue;
       if (String(r[1]).toLowerCase() === 'false') return false;
       var limit = Number(r[3]) || fallbackLimit;
-      var day = r[5] instanceof Date ? Utilities.formatDate(r[5], 'UTC', 'yyyy-MM-dd') : String(r[5]);
+      var day = r[5] instanceof Date ? cellDate(r[5]) : String(r[5]);
       var used = day === today() ? Number(r[4]) || 0 : 0;
       if (used + cost > limit) {
         sheet.getRange(i + 1, 7).setValue('quota_exhausted');
@@ -255,6 +255,10 @@ function isId(s) { return typeof s === 'string' && /^[0-9a-fA-F-]{36}$/.test(s);
 function isLine(s) { return typeof s === 'string' && s.length >= 3 && s.length <= 200; }
 /** Prevents spreadsheet formula injection. */
 function clean(s) { return /^[=+\-@]/.test(s) ? "'" + s : s; }
+/** Sheets stores a typed date at midnight in the spreadsheet's zone, so read it back in that zone. */
+function cellDate(d) {
+  return Utilities.formatDate(d, SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(), 'yyyy-MM-dd');
+}
 function today() { return Utilities.formatDate(new Date(), 'UTC', 'yyyy-MM-dd'); }
 function fail(status) { return { ok: false, status: status, data: '' }; }
 function reply(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

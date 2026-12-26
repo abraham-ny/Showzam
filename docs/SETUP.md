@@ -5,7 +5,7 @@ Create a repository and push this folder to `main`. CI builds a debug APK; downl
 
 ## 2. Deploy the backend
 1. Create a Google Sheet, then Extensions → Apps Script.
-2. Paste `apps-script/Code.gs`; copy `appsscript.json` (enable "Show manifest file" in project settings).
+2. Paste `apps-script/Code.gs` and `apps-script/Admin.gs`, add an HTML file named `AdminPanel` with the contents of `AdminPanel.html`; copy `appsscript.json` (enable "Show manifest file" in project settings).
 3. Project Settings → Script Properties: `WYZIE_KEY` (from sub.wyzie.io/redeem) and `TMDB_TOKEN` (TMDB API read access token).
 4. Run `setup` once and authorise it.
 5. Deploy → New deployment → Web app. Execute as **Me**, access **Anyone**.
