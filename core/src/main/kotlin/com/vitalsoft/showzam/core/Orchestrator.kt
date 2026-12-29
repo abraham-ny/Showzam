@@ -115,9 +115,8 @@ class IdentificationOrchestrator(
             if (found.any { it.confidence == Confidence.STRONG }) break
         }
         if (found.isNotEmpty()) return Outcome(Ranker.rank(found))
-        // Report the most actionable failure; "no match" only if nothing went wrong.
-        val failure = failures.firstOrNull { it != FailureKind.NO_MATCH }
-            ?: if (failures.isEmpty()) FailureKind.UNAVAILABLE else FailureKind.NO_MATCH
+        // The first (primary) provider's answer is the meaningful one; a failing fallback must not mask it.
+        val failure = failures.firstOrNull() ?: FailureKind.UNAVAILABLE
         return Outcome(emptyList(), failure)
     }
 }

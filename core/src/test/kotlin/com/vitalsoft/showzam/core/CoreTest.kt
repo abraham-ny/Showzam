@@ -182,32 +182,61 @@ class ConfigTest {
     }
 }
 
-/** The HTML here is an assumed layout, not a captured Yarn page. */
+/** Markup copied from a real results page; the titles and quotes are made up. */
 class YarnTest {
-    private val page = """
-        <a href="/yarn-clip/11111111-2222-3333-4444-555555555555"><div class="title ab">Breaking Bad (2008) - S05E07 Say My Name</div></a>
-        <a href="/yarn-clip/11111111-2222-3333-4444-666666666666"><div class="title">Schindler&#39;s List (1993)</div></a>
-    """
-
-    @Test fun parsesShowsAndMovies() {
-        val found = (Yarn.parse(200, page) as ProviderResult.Success).candidates
-        assertEquals("Breaking Bad", found[0].title)
-        assertEquals(7, found[0].episode)
-        assertEquals("Schindler's List", found[1].title)
-        assertEquals(MediaType.MOVIE, found[1].type)
+    private fun card(id: Int, title: String, quote: String): String {
+        val href = "/yarn-clip/00000000-0000-0000-0000-" + id.toString().padStart(12, '0')
+        return """<div class="card tight bg-w" data-v-1><a href="$href" class="p" data-v-1><div class="rel"><img src="x.jpg" alt="t"></div>""" +
+            """<div class="title ab fw5 p025 px05 tal" data-v-1>$title</div><div class="meta-line ab wsn">2010s</div></a>""" +
+            """<a href="$href" data-v-1><div class="bg-w transcript db fwb p05 tal" data-v-1>$quote</div></a></div>"""
     }
 
-    @Test fun distinguishesNoResultsFromLayoutChange() {
+    private val page = """<a class="title-card" href="/video/1"><span>Some Film (2013)</span></a>""" +
+        card(1, "Some Show (2016) S02E02 The Name", "open the red door") +
+        card(2, "Other Show (1987) - S03E11 Hunted", "open the door now please") +
+        card(3, "Ocean&#39;s Film (1999) ", "please open the red door") +
+        card(4, "Unrelated (2001)", "something else entirely")
+
+    private fun parse(query: String = "") = (Yarn.parse(200, page, query) as ProviderResult.Success).candidates
+
+    @Test fun readsBothEpisodeFormatsAndMovies() {
+        val found = parse()
+        assertEquals(listOf("Some Show", "Other Show", "Ocean's Film", "Unrelated"), found.map { it.title })
+        assertEquals(listOf(2, 3, null, null), found.map { it.season })
+        assertEquals(listOf(2, 11, null, null), found.map { it.episode })
+        assertEquals(MediaType.MOVIE, found[2].type)
+    }
+
+    @Test fun ranksByWordsSharedWithTheQuery() {
+        val found = parse("please open the red door")
+        assertEquals("Ocean's Film", found.first().title)
+        assertFalse(found.any { it.title == "Unrelated" })
+    }
+
+    @Test fun oneShowCannotCrowdOutTheRest() {
+        val html = (1..5).joinToString("") { card(it, "Long Show (2000) S01E0$it", "i am a man") } +
+            card(9, "Exact Film (2001)", "i am the man")
+        val found = (Yarn.parse(200, html, "i am the man") as ProviderResult.Success).candidates
+        assertEquals(listOf("Exact Film", "Long Show", "Long Show"), found.map { it.title })
+    }
+
+    @Test fun distinguishesNoResultsBlocksAndLayoutChange() {
         assertEquals(ProviderResult.Failure(FailureKind.NO_MATCH), Yarn.parse(200, "<html></html>"))
-        val changed = """<a href="/yarn-clip/11111111-2222-3333-4444-555555555555">new layout</a>"""
+        assertEquals(ProviderResult.Failure(FailureKind.UNAVAILABLE), Yarn.parse(403, ""))
+        val changed = """<a href="/yarn-clip/00000000-0000-0000-0000-000000000001">new layout</a>"""
         assertEquals(ProviderResult.Failure(FailureKind.SERVER_ERROR), Yarn.parse(200, changed))
     }
 
+    @Test fun onlyYarnPagesAreAllowedInTheApp() {
+        assertTrue(Yarn.isSite("https://yarn.co/yarn-find?text=a"))
+        assertFalse(Yarn.isSite("https://notyarn.co/"))
+        assertFalse(Yarn.isSite("http://yarn.co/"))
+    }
+
     @Test fun mergesWithTheSameTitleFromWyzie() {
-        val wyzie = Candidate("tt0903747", title = "Breaking Bad", season = 5, episode = 7, score = 0.5, providers = setOf("wyzie"))
-        val ranked = Ranker.rank((Yarn.parse(200, page) as ProviderResult.Success).candidates + wyzie)
-        assertEquals(2, ranked.size)
-        assertEquals("tt0903747", ranked[0].imdbId)
+        val wyzie = Candidate("tt0000001", title = "Some Show", season = 2, episode = 2, score = 0.5, providers = setOf("wyzie"))
+        val ranked = Ranker.rank(parse() + wyzie)
+        assertEquals("tt0000001", ranked[0].imdbId)
         assertEquals(setOf("wyzie", "yarn"), ranked[0].providers)
     }
 }

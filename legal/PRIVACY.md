@@ -26,5 +26,8 @@ Off by default. If enabled, the app sends event type (app opened, identified, fa
 ## Advertising
 The first three identification attempts are ad-free. After that, builds with advertising configured use Google Mobile Ads, which may process device identifiers and other data under Google's policies. Where required, you are asked for consent, and you can change it under Ad privacy choices.
 
+## In-app Yarn search
+If you open it, you are browsing Yarn's website inside the app. Its cookies, ads and policies apply.
+
 ## External links
 Trailers, streaming pages, affiliate links and Yarn searches open in other apps or your browser.

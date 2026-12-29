@@ -30,7 +30,7 @@ CI runs `./gradlew :core:test :app:lintDebug :app:assembleDebug` and `node apps-
 - File transcription needs **Android 13+**, the first version whose recogniser accepts supplied audio, and the device's recogniser must support it. Typing works everywhere.
 - OkHttp and kotlinx.serialization are used without Retrofit.
 - Widgets use RemoteViews instead of Glance.
-- Yarn has no public API, so its public search page is scraped. **The parser is unverified against the live page** and will break if the layout changes. Read Yarn's terms (getyarn.io/legal) before release; set `yarn` to disabled in the Providers sheet to turn it off.
+- Yarn has no public API, so its search page is scraped (parser written from a saved page; it breaks if the layout changes). Yarn runs a browser check that the background request cannot pass, so the reliable route is **Search this line on Yarn**: a visible in-app page that the user identifies from. The app does not try to get past the check automatically. Read Yarn's terms (getyarn.io/legal) before release; set `yarn` to disabled in the Providers sheet to turn it off.
 - Manual dependency injection keeps the app small.
 
 ## Known limits

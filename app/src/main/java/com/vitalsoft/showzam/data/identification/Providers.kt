@@ -43,7 +43,7 @@ class YarnProvider : DialogueIdentificationProvider {
             val request = Request.Builder().url(Yarn.searchUrl(line))
                 .header("User-Agent", "Showzam/${BuildConfig.VERSION_NAME} (Android)").build()
             val reply = http.send(request)
-            Yarn.parse(reply.status, reply.body)
+            Yarn.parse(reply.status, reply.body, line)
         }
         val hits = results.filterIsInstance<ProviderResult.Success>().map { it.candidates }
         if (hits.isNotEmpty()) return ProviderResult.Success(Wyzie.combineQuotes(hits))

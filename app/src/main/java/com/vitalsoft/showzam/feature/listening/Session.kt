@@ -228,6 +228,16 @@ class Session(private val app: AppContainer) {
         Workers.scheduleReminder(app.context)
     }
 
+    /** Shows candidates the user gathered from the in-app Yarn page. */
+    fun showCandidates(candidates: List<Candidate>, transcript: String) {
+        if (busy) return
+        val ranked = Ranker.rank(candidates)
+        val best = ranked.firstOrNull() ?: return
+        resultState.value = Result(ranked, best, transcript = transcript)
+        mutable.value = SessionState(Stage.FOUND, transcript = transcript)
+        loadMetadata(best, record = true)
+    }
+
     fun editTranscript(text: String) {
         if (!busy) review(text, "Edit the lines and search again.")
     }

@@ -1,5 +1,6 @@
 package com.vitalsoft.showzam.core.navigation
 
+import android.net.Uri
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
@@ -22,6 +23,7 @@ import com.vitalsoft.showzam.feature.listening.Stage
 import com.vitalsoft.showzam.feature.results.ResultScreen
 import com.vitalsoft.showzam.feature.results.openDiscovery
 import com.vitalsoft.showzam.feature.settings.SettingsScreen
+import com.vitalsoft.showzam.feature.yarn.YarnScreen
 import com.vitalsoft.showzam.feature.onboarding.OnboardingScreen
 import com.vitalsoft.showzam.feature.updates.ForcedUpdateScreen
 
@@ -120,7 +122,12 @@ fun AppNavigation(activity: MainActivity) {
                     exitTransition = { fadeOut(tween(duration)) },
                 ) {
                     composable("home") { HomeScreen(activity, onResult = { go("result") }, onType = { go("listen") }) }
-                    composable("listen") { ListeningScreen(activity, onClose = { go("home") }) }
+                    composable("listen") {
+                        ListeningScreen(activity, onYarn = { nav.navigate("yarn/" + Uri.encode(it)) }, onClose = { go("home") })
+                    }
+                    composable("yarn/{line}") { entry ->
+                        YarnScreen(entry.arguments?.getString("line").orEmpty()) { nav.popBackStack() }
+                    }
                     composable("result") { ResultScreen(activity) { nav.popBackStack() } }
                     composable("history") { HistoryScreen { go("result") } }
                     composable("settings") { SettingsScreen(activity) }

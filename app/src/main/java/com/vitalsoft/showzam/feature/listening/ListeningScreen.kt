@@ -9,19 +9,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vitalsoft.showzam.MainActivity
 import com.vitalsoft.showzam.container
 import com.vitalsoft.showzam.core.design.*
-import com.vitalsoft.showzam.core.Yarn
 
 @Composable
-fun ListeningScreen(activity: MainActivity, onClose: () -> Unit) {
+fun ListeningScreen(activity: MainActivity, onYarn: (String) -> Unit, onClose: () -> Unit) {
     val session = LocalContext.current.container.session
     val state by session.state.collectAsStateWithLifecycle()
-    val uri = LocalUriHandler.current
     BackHandler { session.cancel(); onClose() }
 
     // Listening and searching are shown on the home screen; this one reviews and edits dialogue.
@@ -44,9 +41,7 @@ fun ListeningScreen(activity: MainActivity, onClose: () -> Unit) {
         ) { Text("Search") }
         OutlinedButton(onClick = { activity.listen() }) { Text("Record again") }
         val first = text.lineSequence().firstOrNull { it.isNotBlank() }
-        if (first != null) TextButton(onClick = { uri.openUri(Yarn.searchUrl(first)) }) {
-            Text("Search this line on Yarn (opens browser)")
-        }
+        if (first != null) TextButton(onClick = { onYarn(first.take(200)) }) { Text("Search this line on Yarn") }
         TextButton(onClick = { session.cancel(); onClose() }) { Text("Close") }
     }
 }
